@@ -1,6 +1,7 @@
 # File Request Service (Spring Boot + PostgreSQL)
 
 ## Run
+0. Set your Claude key: `export ANTHROPIC_API_KEY=sk-ant-...`
 1. Create the database: `CREATE DATABASE filerequestdb;`
 2. Edit credentials in `src/main/resources/application.properties`
 3. `mvn spring-boot:run`
@@ -38,6 +39,18 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
   "assigneeName": "A. Kumar"
 }
 ```
+
+## Login and chat
+
+| Method | URL | Purpose |
+|---|---|---|
+| POST | /api/auth/login | `{ "username": "admin", "password": "admin123" }` returns `{ success, username, token }` |
+| POST | /api/auth/logout | Invalidates the token |
+| POST | /api/chat | `{ "message": "...", "history": [ {"role":"user","content":"..."}, {"role":"assistant","content":"..."} ] }` returns `{ "reply": "..." }` |
+
+Every `/api/**` call except login needs the header `Authorization: Bearer <token>`.
+Users, token lifetime, CORS origins and Claude settings are all in `application.properties`.
+`history` is optional; send earlier turns (oldest first) when you want follow-up questions to work.
 
 ## Parsed documents (pgvector)
 Text parsed in the browser by pdf.js is sent to the service, split into ~1000 character chunks, embedded and stored in `document_chunks` (`vector` column, HNSW cosine index). The service runs `CREATE EXTENSION IF NOT EXISTS vector` and creates `documents` / `document_chunks` on startup.
