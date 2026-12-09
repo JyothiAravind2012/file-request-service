@@ -15,6 +15,10 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
 | GET | /api/file-requests/{id} | Get one file request for the UI |
 | GET | /api/file-requests/drafts | List with status = Draft |
 | GET | /api/file-requests/submitted | List with status = Submitted |
+| POST | /api/file-requests/{id}/document | Upload or replace the document (multipart field `file`; PDF, image, text, Word; max 25 MB) |
+| GET | /api/file-requests/{id}/document | Download or preview the stored document |
+| GET | /api/file-requests/{id}/notes | Notes on a request, oldest first |
+| POST | /api/file-requests/{id}/notes | Add a note (`content`, `authorName`, `authorDesignation`) |
 
 ## Sample request
 ```json

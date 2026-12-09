@@ -84,7 +84,6 @@ public class FileRequestService {
         e.setPublicationTo(d.publicationTo());
         e.setMediaCategory(joinCategories(d.mediaCategory()));
         e.setSummaryContent(d.summaryContent());
-        e.setAssociatedDocument(d.associatedDocument());
         e.setAssigneeId(d.assigneeId());
         e.setAssigneeName(d.assigneeName());
     }
@@ -94,7 +93,8 @@ public class FileRequestService {
                 e.getId(), e.getSubject(), e.getIssuingDepartment(), e.getReferenceNumber(),
                 e.getAdvertisementType(), e.getReceivedOn(), e.getPriority(), e.getStatus(),
                 e.getPublicationFrom(), e.getPublicationTo(), splitCategories(e.getMediaCategory()),
-                e.getSummaryContent(), e.getAssociatedDocument(), e.getAssigneeId(), e.getAssigneeName());
+                e.getSummaryContent(), e.getAssociatedDocument(), e.getAssigneeId(), e.getAssigneeName(),
+                e.getDocumentName(), e.getDocumentContentType());
     }
 
     private String joinCategories(List<String> list) {
