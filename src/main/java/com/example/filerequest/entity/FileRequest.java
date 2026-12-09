@@ -57,6 +57,11 @@ public class FileRequest {
     @Column(name = "associated_document", length = 1000)
     private String associatedDocument;
 
+    /** Original file name of the uploaded document. */
+    @Column(name = "document_name", length = 500)
+    private String documentName;
+    @Column(name = "document_content_type", length = 150)
+    private String documentContentType;
     @Column(name = "assignee_id")
     private Long assigneeId;
 
