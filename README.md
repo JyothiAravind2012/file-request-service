@@ -34,3 +34,22 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
   "assigneeName": "A. Kumar"
 }
 ```
+
+## Parsed documents (pgvector)
+Text parsed in the browser by pdf.js is sent to the service, split into ~1000 character chunks, embedded and stored in `document_chunks` (`vector` column, HNSW cosine index). The service runs `CREATE EXTENSION IF NOT EXISTS vector` and creates `documents` / `document_chunks` on startup.
+
+**Database:** Postgres must be built with pgvector (install steps for Docker, Linux, macOS, Windows: see `PGVECTOR_SETUP.md`), for example `pgvector/pgvector:pg16` (see `docker-compose.yml` in the repo root). A plain `postgres` image cannot create the extension.
+
+**Embeddings:** set these environment variables (or the `embedding.*` properties) to any OpenAI-compatible endpoint:
+```
+EMBEDDING_BASE_URL=http://localhost:11434/v1   # Ollama; OpenAI: https://api.openai.com/v1
+EMBEDDING_MODEL=nomic-embed-text               # OpenAI: text-embedding-3-small
+EMBEDDING_DIMENSIONS=768                       # OpenAI small: 1536
+EMBEDDING_API_KEY=                             # OpenAI only
+```
+With `EMBEDDING_BASE_URL` empty, chunks are stored without vectors and search is unavailable. `EMBEDDING_DIMENSIONS` is fixed when `document_chunks` is first created; changing it later needs the table dropped.
+
+| Method | URL | Purpose |
+|---|---|---|
+| POST | /api/documents | `{fileName, fileRequestId?, text}` store parsed text |
+| POST | /api/documents/search | `{query, limit?}` nearest chunks by cosine similarity |
