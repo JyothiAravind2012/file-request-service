@@ -38,6 +38,11 @@ public class ClaudeService {
     }
 
     public ChatResponse chat(ChatRequest request) {
+        return chat(request, props.systemPrompt());
+    }
+
+    /** Same as chat(request), with the given system prompt instead of the configured default. */
+    public ChatResponse chat(ChatRequest request, String systemPrompt) {
         if (props.apiKey() == null || props.apiKey().isBlank()) {
             throw new ClaudeApiException("Claude API key is not configured (set ANTHROPIC_API_KEY)");
         }
@@ -53,8 +58,8 @@ public class ClaudeService {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", props.model());
         body.put("max_tokens", props.maxTokens());
-        if (props.systemPrompt() != null && !props.systemPrompt().isBlank()) {
-            body.put("system", props.systemPrompt());
+        if (systemPrompt != null && !systemPrompt.isBlank()) {
+            body.put("system", systemPrompt);
         }
         body.put("messages", messages);
 

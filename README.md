@@ -2,6 +2,7 @@
 
 ## Run
 0. Set your Claude key: `export ANTHROPIC_API_KEY=sk-ant-...`
+   Optional Gemini fallback: `export GEMINI_API_KEY=...` (choose primary with `CHAT_PROVIDER=claude|gemini`, disable fallback with `CHAT_FALLBACK_ENABLED=false`)
 1. Create the database: `CREATE DATABASE filerequestdb;`
 2. Edit credentials in `src/main/resources/application.properties`
 3. `mvn spring-boot:run`
@@ -18,6 +19,8 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
 | GET | /api/file-requests/submitted | List with status = Submitted |
 | POST | /api/file-requests/{id}/document | Upload or replace the document (multipart field `file`; PDF, image, text, Word; max 25 MB) |
 | GET | /api/file-requests/{id}/document | Download or preview the stored document |
+| POST | /api/assist/summarise?task=… | Turn letter text into advertisement copy, following the rules of `task` in `ai-instructions.yml` (body: `text` or `texts[]`, optional `department`, `advertisementType`) |
+| GET | /api/assist/tasks | AI task names and descriptions |
 | GET | /api/file-requests/{id}/notes | Notes on a request, oldest first |
 | POST | /api/file-requests/{id}/notes | Add a note (`content`, `authorName`, `authorDesignation`) |
 
@@ -46,7 +49,7 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
 |---|---|---|
 | POST | /api/auth/login | `{ "username": "admin", "password": "admin123" }` returns `{ success, username, token }` |
 | POST | /api/auth/logout | Invalidates the token |
-| POST | /api/chat | `{ "message": "...", "history": [ {"role":"user","content":"..."}, {"role":"assistant","content":"..."} ] }` returns `{ "reply": "..." }` |
+| POST | /api/chat?task=chat | `{ "message": "...", "history": [ {"role":"user","content":"..."}, {"role":"assistant","content":"..."} ] }` returns `{ "reply": "..." }` |
 
 Every `/api/**` call except login needs the header `Authorization: Bearer <token>`.
 Users, token lifetime, CORS origins and Claude settings are all in `application.properties`.
@@ -70,3 +73,11 @@ With `EMBEDDING_BASE_URL` empty, chunks are stored without vectors and search is
 |---|---|---|
 | POST | /api/documents | `{fileName, fileRequestId?, text}` store parsed text |
 | POST | /api/documents/search | `{query, limit?}` nearest chunks by cosine similarity |
+
+## AI instructions
+`src/main/resources/ai-instructions.yml` holds the rules the AI follows for each task
+(`chat`, `advertisement-summary`, `tender-summary`, `multi-tender-summary`, `newspaper-summary`,
+`magazine-summary`, `government-order-summary`, `diary-summary`). The client sends only the task
+name (`?task=`); the server builds the system prompt from the task's `role`, the `common` rules and
+the task's `rules`. To add a task, add an entry under `tasks`. A copy of the file next to the jar
+overrides the built-in one (restart to apply).
