@@ -12,8 +12,19 @@ public class VectorSchemaInitializer {
         this.jdbc = jdbc;
         this.embeddings = embeddings;
     }
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(VectorSchemaInitializer.class);
+
+    // A Postgres without pgvector should not stop the file request APIs from running.
     @EventListener(ApplicationReadyEvent.class)
     public void init() {
+        try {
+            createSchema();
+        } catch (org.springframework.dao.DataAccessException e) {
+            log.warn("pgvector is not available, so /api/documents is disabled: {}", e.getMostSpecificCause().getMessage());
+        }
+    }
+
+    private void createSchema() {
         jdbc.execute("CREATE EXTENSION IF NOT EXISTS vector");
         jdbc.execute("""
                 CREATE TABLE IF NOT EXISTS documents (
