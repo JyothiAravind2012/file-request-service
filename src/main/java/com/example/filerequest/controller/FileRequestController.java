@@ -2,6 +2,8 @@ package com.example.filerequest.controller;
 
 import com.example.filerequest.dto.FileRequestDto;
 import com.example.filerequest.service.FileRequestService;
+import com.example.filerequest.config.AuthInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +23,9 @@ public class FileRequestController {
     /** Save a new file request. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public FileRequestDto create(@Valid @RequestBody FileRequestDto dto) {
-        return service.create(dto);
+    public FileRequestDto create(@Valid @RequestBody FileRequestDto dto, HttpServletRequest req) {
+        Object user = req.getAttribute(AuthInterceptor.USER_ATTRIBUTE);
+        return service.create(dto, user == null ? null : user.toString());
     }
 
     /** Save changes to an existing file request (e.g. Draft -> Submitted). */

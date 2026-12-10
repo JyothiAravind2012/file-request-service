@@ -26,9 +26,10 @@ public class FileRequestService {
 
     /** Creates a new file request and generates its reference number: REQ/YEAR/ID. */
     @Transactional
-    public FileRequestDto create(FileRequestDto dto) {
+    public FileRequestDto create(FileRequestDto dto, String user) {
         validateDates(dto);
         FileRequest entity = new FileRequest();
+        entity.setCreatedBy(user);
         apply(entity, dto);
         FileRequest saved = repository.save(entity);          // id is generated here
         saved.setReferenceNumber("REQ/" + LocalDate.now().getYear() + "/" + saved.getId());

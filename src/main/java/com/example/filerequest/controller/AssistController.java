@@ -1,5 +1,7 @@
 package com.example.filerequest.controller;
 import com.example.filerequest.dto.SummariseRequest;
+import com.example.filerequest.dto.TranslateRequest;
+import com.example.filerequest.dto.TranslateResponse;
 import com.example.filerequest.dto.SummariseResponse;
 import com.example.filerequest.service.AiInstructions;
 import com.example.filerequest.service.AssistService;
@@ -17,14 +19,19 @@ public class AssistController {
     }
     /**
      * Turns letter text into advertisement copy following the rules of `task` in ai-instructions.yml
-     * (e.g. tender-summary, newspaper-summary). 400 for an unknown task, 502 when the AI backend fails.
+     * (e.g. tender-summary, diary-summary). 400 for an unknown task, 502 when the AI backend fails.
      */
     @PostMapping("/summarise")
     public SummariseResponse summarise(@RequestParam(required = false) String task,
                                        @Valid @RequestBody SummariseRequest request) {
         return service.summarise(task, request);
     }
-    /** Available task names and what each is for. */
+    /** Translates a short text (e.g. an assistant message) into `target` (en or ml). 502 when the AI backend fails. */
+    @PostMapping("/translate")
+    public TranslateResponse translate(@Valid @RequestBody TranslateRequest request) {
+        return service.translate(request);
+    }
+        /** Available task names and what each is for. */
     @GetMapping("/tasks")
     public Map<String, String> tasks() {
         return instructions.descriptions();

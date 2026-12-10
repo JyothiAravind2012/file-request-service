@@ -62,6 +62,9 @@ public class FileRequest {
     private String documentName;
     @Column(name = "document_content_type", length = 150)
     private String documentContentType;
+    /** Login name of the user who created the request. */
+    @Column(name = "created_by", length = 250)
+    private String createdBy;
     @Column(name = "assignee_id")
     private Long assigneeId;
 
