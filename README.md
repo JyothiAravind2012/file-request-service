@@ -19,7 +19,7 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
 | GET | /api/file-requests/submitted | List with status = Submitted |
 | POST | /api/file-requests/{id}/document | Upload or replace the document (multipart field `file`; PDF, image, text, Word; max 25 MB) |
 | GET | /api/file-requests/{id}/document | Download or preview the stored document |
-| POST | /api/assist/summarise?task=… | Turn letter text into advertisement copy, following the rules of `task` in `ai-instructions.yml` (body: `text` or `texts[]`, optional `department`, `advertisementType`) |
+| POST | /api/assist/summarise?task=… | Turn letter text into advertisement copy, following the rules of `task` in `ai-instructions.yml` (body: `text` or `texts[]`, optional `notes[]` (reviewer suggestions that guide the summary), `department`, `advertisementType`) |
 | GET | /api/assist/tasks | AI task names and descriptions |
 | GET | /api/file-requests/{id}/notes | Notes on a request, oldest first |
 | POST | /api/file-requests/{id}/notes | Add a note (`content`, `authorName`, `authorDesignation`) |
@@ -81,3 +81,29 @@ With `EMBEDDING_BASE_URL` empty, chunks are stored without vectors and search is
 name (`?task=`); the server builds the system prompt from the task's `role`, the `common` rules and
 the task's `rules`. To add a task, add an entry under `tasks`. A copy of the file next to the jar
 overrides the built-in one (restart to apply).
+
+## Face Login
+
+Endpoints: `GET/POST/DELETE /api/face/enroll` (signed in), `POST /api/face/identify` and
+`POST /api/face/verify-passphrase` (public, rate limited per IP). Needs the pgvector extension; the
+`face_descriptor` table is created at startup (also in `sql/schema.sql`). Descriptors are biometric
+data: use HTTPS and DB/disk encryption, and restrict access to the table.
+
+Settings in `application.properties` (`app.face.*`):
+
+| Property | Default | Meaning |
+|---|---|---|
+| `enabled` (`FACE_LOGIN_ENABLED`) | `true` in the shipped file | Turns all face endpoints on or off (404 when off) |
+| `max-distance` | 0.45 | Best match must be at most this far (L2) |
+| `min-margin` | 0.07 | Second-best different user must be at least this much farther |
+| `enroll-duplicate-distance` | 0.35 | Enrollment is refused if another user's face is this close |
+| `pre-auth-ttl-seconds` | 120 | Life of the single-use pre-auth token |
+| `max-failures` / `lockout-minutes` | 5 / 15 | Wrong passphrases before face login locks for that user |
+| `rate-limit-per-minute` | 10 | Per IP, separately for identify and verify-passphrase |
+| `token-secret` (`FACE_TOKEN_SECRET`) | random per start | 32+ characters; set it if you run more than one instance |
+
+Run the tests with `mvn test` (matcher thresholds, token expiry and single use, lockout).
+
+To tune thresholds, enroll yourself and a second person, then check distances in the identify
+requests. Rate limiting uses the TCP peer address; behind a reverse proxy that is the proxy's
+address, so configure the proxy to limit per client instead.

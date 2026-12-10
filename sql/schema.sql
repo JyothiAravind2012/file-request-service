@@ -36,3 +36,15 @@ CREATE TABLE IF NOT EXISTS notes (
     created_at          TIMESTAMP WITH TIME ZONE NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_notes_file_request ON notes (file_request_id);
+
+-- Face login (needs the pgvector extension). Also created at startup by FaceSchemaInitializer.
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE IF NOT EXISTS face_descriptor (
+    id          BIGSERIAL PRIMARY KEY,
+    username    VARCHAR(100) NOT NULL,
+    descriptor  vector(128) NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_face_descriptor_username ON face_descriptor (username);
+-- Optional, only with many users:
+-- CREATE INDEX ON face_descriptor USING hnsw (descriptor vector_l2_ops);
