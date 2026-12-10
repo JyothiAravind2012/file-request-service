@@ -9,7 +9,12 @@ public final class DocumentDto {
             @NotBlank @Size(max = 500) String fileName,
             Long fileRequestId,
             @NotBlank @Size(max = 5_000_000) String text) {}
-    public record IngestResponse(Long documentId, int chunks, boolean embedded, boolean duplicate) {}
+    /** The saved request that already holds a document with the same text. */
+    public record ExistingRequest(Long requestId, String referenceNumber, String status, String subject,
+                                  String createdBy, String assignee) {}
+    /** existingRequest is set only for a duplicate whose document already belongs to a saved request. */
+    public record IngestResponse(Long documentId, int chunks, boolean embedded, boolean duplicate,
+                                 ExistingRequest existingRequest) {}
     public record SearchRequest(@NotBlank @Size(max = 2000) String query, Integer limit) {}
     public record SearchHit(Long documentId, String fileName, Long fileRequestId, int chunkIndex,
                             String content, double score) {}

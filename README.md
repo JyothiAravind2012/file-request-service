@@ -20,7 +20,10 @@ Tables are created automatically (`ddl-auto=update`). `sql/schema.sql` has the s
 | POST | /api/file-requests/{id}/document | Upload or replace the document (multipart field `file`; PDF, image, text, Word; max 25 MB) |
 | GET | /api/file-requests/{id}/document | Download or preview the stored document |
 | POST | /api/assist/summarise?task=… | Turn letter text into advertisement copy, following the rules of `task` in `ai-instructions.yml` (body: `text` or `texts[]`, optional `notes[]` (reviewer suggestions that guide the summary), `department`, `advertisementType`) |
+| POST | /api/assist/translate | Translate a short text (`text`, `target`: `en` or `ml`) with the `translate` instruction set |
 | GET | /api/assist/tasks | AI task names and descriptions |
+| GET/POST | /api/ai-instructions | List or create AI instruction sets |
+| PUT/DELETE | /api/ai-instructions/{id} | Update or delete a set (task key is fixed; `common` cannot be deleted) |
 | GET | /api/file-requests/{id}/notes | Notes on a request, oldest first |
 | POST | /api/file-requests/{id}/notes | Add a note (`content`, `authorName`, `authorDesignation`) |
 
@@ -76,11 +79,12 @@ With `EMBEDDING_BASE_URL` empty, chunks are stored without vectors and search is
 
 ## AI instructions
 `src/main/resources/ai-instructions.yml` holds the rules the AI follows for each task
-(`chat`, `advertisement-summary`, `tender-summary`, `multi-tender-summary`, `newspaper-summary`,
-`magazine-summary`, `government-order-summary`, `diary-summary`). The client sends only the task
+(`chat`, `advertisement-summary` (default: compress keeping every point), `tender-summary`
+(60 characters with tender no., last date, estimated cost) and `diary-summary` (catchy
+motivational title, max 100 characters)). The client sends only the task
 name (`?task=`); the server builds the system prompt from the task's `role`, the `common` rules and
-the task's `rules`. To add a task, add an entry under `tasks`. A copy of the file next to the jar
-overrides the built-in one (restart to apply).
+the task's `rules`. The file seeds the `ai_instruction_sets` table on first start; after that the
+rules are edited in the app under Setup > AI instruction sets and take effect immediately.
 
 ## Face Login
 

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 /**
  * text  - one letter (or draft text) to summarise.
- * texts - several letters, for multi-document tasks such as multi-tender-summary.
+ * texts - several letters, for tasks that work on several documents at once.
  * notes - optional reviewer notes with suggestions for the summary. They guide the rewrite and are never copied in as text.
  * Give text, texts, or both. department and advertisementType are optional context.
  */

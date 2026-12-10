@@ -46,7 +46,7 @@ public class DocumentService {
             jdbc.update("INSERT INTO document_chunks (document_id, chunk_index, content, embedding) VALUES (?, ?, ?, ?::vector)",
                     docId, i, chunks.get(i), vectors == null ? null : literal(vectors.get(i)));
         }
-        return new IngestResponse(docId, chunks.size(), vectors != null, false);
+        return new IngestResponse(docId, chunks.size(), vectors != null, false, null);
     }
     private IngestResponse existing(String hash, Long fileRequestId) {
         List<Long> ids = jdbc.queryForList("SELECT id FROM documents WHERE content_hash = ?", Long.class, hash);
@@ -58,7 +58,17 @@ public class DocumentService {
         Integer n = jdbc.queryForObject("SELECT count(*) FROM document_chunks WHERE document_id = ?", Integer.class, id);
         Integer embedded = jdbc.queryForObject(
                 "SELECT count(embedding) FROM document_chunks WHERE document_id = ?", Integer.class, id);
-        return new IngestResponse(id, n == null ? 0 : n, n != null && n > 0 && n.equals(embedded), true);
+        return new IngestResponse(id, n == null ? 0 : n, n != null && n > 0 && n.equals(embedded), true, owner(id));
+    }
+    /** The saved request that owns this document, if any. */
+    private ExistingRequest owner(Long documentId) {
+        List<ExistingRequest> r = jdbc.query("""
+                SELECT r.id, r.reference_number, r.status, r.subject, r.created_by, r.assignee_name
+                FROM documents d JOIN file_requests r ON r.id = d.file_request_id WHERE d.id = ?""",
+                (rs, n) -> new ExistingRequest(rs.getLong("id"), rs.getString("reference_number"), rs.getString("status"),
+                        rs.getString("subject"), rs.getString("created_by"), rs.getString("assignee_name")),
+                documentId);
+        return r.isEmpty() ? null : r.get(0);
     }
     /** SHA-256 of the text with whitespace collapsed, so spacing differences between parses don't matter. */
     private static String hash(String text) {

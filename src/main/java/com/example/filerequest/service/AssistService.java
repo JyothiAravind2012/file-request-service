@@ -3,6 +3,9 @@ import com.example.filerequest.config.AiInstructionsProperties.Task;
 import com.example.filerequest.dto.ChatRequest;
 import com.example.filerequest.dto.SummariseRequest;
 import com.example.filerequest.dto.SummariseResponse;
+import com.example.filerequest.dto.TranslateRequest;
+import com.example.filerequest.dto.TranslateResponse;
+import java.util.Map;
 import com.example.filerequest.exception.ClaudeApiException;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -29,6 +32,22 @@ public class AssistService {
         String summary = clean(reply);
         if (summary.isEmpty()) throw new ClaudeApiException("The AI returned an empty summary");
         return new SummariseResponse(summary);
+    }
+
+    public static final String TRANSLATE_TASK = "translate";
+    private static final Map<String, String> LANGUAGES = Map.of("en", "English", "ml", "Malayalam");
+
+    /** Uses the "translate" instruction set, without the common rules (they say "keep the same language"). */
+    public TranslateResponse translate(TranslateRequest req) {
+        String target = LANGUAGES.get(req.target());
+        if (target == null) throw new IllegalArgumentException("target must be one of: " + String.join(", ", LANGUAGES.keySet()));
+        Task task = instructions.task(TRANSLATE_TASK);
+        String text = req.text().strip();
+        if (text.length() > task.maxInputChars()) text = text.substring(0, task.maxInputChars());
+        String message = "Target language: " + target + "\n\n<text>\n" + text + "\n</text>";
+        String reply = clean(chat.chat(new ChatRequest(message, List.of()), instructions.systemPrompt(TRANSLATE_TASK, false)).reply());
+        if (reply.isEmpty()) throw new ClaudeApiException("The AI returned an empty translation");
+        return new TranslateResponse(reply, req.target());
     }
 
     private static List<String> letters(SummariseRequest req) {
