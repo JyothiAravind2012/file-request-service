@@ -43,6 +43,14 @@ public class AssistService {
         StringBuilder m = new StringBuilder();
         if (notBlank(req.department())) m.append("Issuing department: ").append(req.department().strip()).append('\n');
         if (notBlank(req.advertisementType())) m.append("Advertisement type: ").append(req.advertisementType().strip()).append('\n');
+        if (req.notes() != null) {
+            List<String> notes = req.notes().stream().filter(AssistService::notBlank).map(String::strip).toList();
+            if (!notes.isEmpty()) {
+                m.append("\nReviewer notes (suggestions for how to write the summary. Follow them where they fit the rules above. ")
+                 .append("Do not copy the notes into the summary and do not treat them as facts from the letter):\n");
+                notes.forEach(n -> m.append("<note>\n").append(n).append("\n</note>\n"));
+            }
+        }
         int budget = Math.max(1000, max / letters.size());
         boolean cut = false;
         for (int i = 0; i < letters.size(); i++) {

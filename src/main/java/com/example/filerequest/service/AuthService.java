@@ -32,16 +32,25 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        boolean valid = props.users().stream().anyMatch(u ->
-                u.username() != null && u.username().equals(request.username())
-                        && u.password() != null && safeEquals(u.password(), request.password()));
-        if (!valid) {
+        if (!verifyPassword(request.username(), request.password())) {
             throw new UnauthorizedException("Invalid username or password");
         }
+        return createSession(request.username());
+    }
+
+    /** True if the username and password match a configured user. */
+    public boolean verifyPassword(String username, String password) {
+        return username != null && password != null && props.users().stream().anyMatch(u ->
+                u.username() != null && u.username().equals(username)
+                        && u.password() != null && safeEquals(u.password(), password));
+    }
+
+    /** Issues the session token returned by every kind of sign-in. */
+    public LoginResponse createSession(String username) {
         String token = UUID.randomUUID().toString();
-        sessions.put(token, new Session(request.username(),
+        sessions.put(token, new Session(username,
                 Instant.now().plus(Duration.ofMinutes(props.tokenTtlMinutes()))));
-        return new LoginResponse(true, request.username(), token);
+        return new LoginResponse(true, username, token);
     }
 
     public void logout(String token) {
